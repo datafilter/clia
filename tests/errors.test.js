@@ -37,9 +37,9 @@ test("valid arguments are still parsed", () => {
 test("prevents proto even after -- verbatim operator", () => {
     equal(cli('some --ok arguments then -- __proto__ potatoprototype last'), {
         arg: { ok: 'arguments' },
-        args: { ok: ['arguments', 'then', 'last'] },
+        args: { ok: ['arguments', 'then'] },
         opt: { ok: true },
-        plain: ['some'],
+        plain: ['some', 'last'],
         errors: [args_error_message]
     })
 })

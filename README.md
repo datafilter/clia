@@ -111,7 +111,7 @@ if(conf.errors){
 }
 ```
 
-When `--` is encountered, it is ignored. All subsequent inputs are treated as arguments even if they start with `-`.
+The first standalone `--` ends option parsing and argument tagging. All subsequent arguments go to `plain`, including another `--`.
 
 Key-values with missing key or value are saved as is, eg: 
 

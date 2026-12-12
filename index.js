@@ -41,6 +41,7 @@ const combine_input = (inputs) =>
         if (arg) {
             if (arg === '--' && !acc.skip) {
                 acc.skip = true
+                acc.tag = undefined
             } else if (acc.tag) {
                 acc.args[acc.tag] = [...acc.args[acc.tag] ?? [], arg]
             }

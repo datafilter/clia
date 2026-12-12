@@ -91,18 +91,18 @@ test("single dash is an argument", () => {
     equal(cli('-'), { arg: {}, args: {}, opt: {}, plain: ['-'] })
 })
 
-test("1st double dash is ignored ", () => {
+test("a standalone delimiter is consumed", () => {
     equal(cli('--'), { arg: {}, args: {}, opt: {}, plain: [] })
 })
 
-test("arguments after -- are parsed as args verbatim", () => {
+test("arguments after -- become plain", () => {
     equal(cli('-- a -b --c --d=e'), { arg: {}, args: {}, opt: {}, plain: ['a', '-b', '--c', '--d=e'] })
     equal(cli('-- $ --'), { arg: {}, args: {}, opt: {}, plain: ['$', '--'] })
     equal(cli('-a b -- $ --'), {
         arg: { a: 'b' },
-        args: { a: ['b', '$', '--'] },
+        args: { a: ['b'] },
         opt: { a: true },
-        plain: []
+        plain: ['$', '--']
     })
 })
 
@@ -115,4 +115,22 @@ test("spaces are trimmed", () => {
         opt: { shape: true, u: true },
         plain: []
     })
+})
+
+test('the delimiter clears tagging and preserves positional order', () => {
+    equal(cli('start --verbose -- foo -x'), {
+        arg: {}, args: {}, opt: { verbose: true }, plain: ['start', 'foo', '-x']
+    })
+    for (const [input, plain, opt, args, arg] of [
+        ['a -- b', ['a', 'b'], {}, {}, {}],
+        ['-a -- b', ['b'], { a: true }, {}, {}],
+        ['-a b -- c', ['c'], { a: true }, { a: ['b'] }, { a: 'b' }],
+        ['-a -- -b', ['-b'], { a: true }, {}, {}],
+        ['-- --', ['--'], {}, {}, {}],
+        ['-- --a=b', ['--a=b'], {}, {}, {}],
+        ['--a=b -- c', ['c'], {}, { a: ['b'] }, { a: 'b' }],
+        ['-a --', [], { a: true }, {}, {}]
+    ]) {
+        equal(cli(input), { plain, opt, args, arg }, input)
+    }
 })

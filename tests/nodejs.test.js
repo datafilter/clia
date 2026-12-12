@@ -10,9 +10,9 @@ console.log(JSON.stringify(parse(process.argv.slice(1))))`
     ], { encoding: 'utf8' })
 
     deepStrictEqual(JSON.parse(output), {
-        plain: ['run'],
+        plain: ['run', '-x'],
         opt: { o: true },
         arg: { o: 'json' },
-        args: { o: ['json', '-x'] }
+        args: { o: ['json'] }
     })
 })

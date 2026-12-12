@@ -23,7 +23,7 @@ e+f: key-value
 ### **argument**: string of one or more character(s)
 
 * **plain**: 
-  * argument(s) preceding any options
+  * argument(s) preceding any options or following the first standalone `--`
 * **tagged**
   * argument(s) succeeding the last **single** short option or long option
   * The `arg` object returns the first `args` if there are any
@@ -42,12 +42,7 @@ cd clia
 npm test
 ```
 
-To run live _(aka hot-reload)_ tests:
-```bash
-npm i && npm i -g nodemon # optional to speed up reload
-# ctrl+c to exit.
-npm start 
-```
+Run `npm start` to watch for changes and rerun tests.
 
 ## design
 
