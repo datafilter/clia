@@ -1,3 +1,9 @@
+### 2026.12.12
+
+* Use native ESM with a default export. Requires Node.js 22 or newer.
+* End option parsing and argument tagging at `--` and preserve empty strings, whitespace, and multiline values.
+* Report missing assignment keys and conflicting aliases. Merge unambiguous aliases in input order and accept special property names.
+
 ### 2024.6.1
 
 * Make invalid arguments error message more direct 
