@@ -1,10 +1,13 @@
+import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+
 // default answer: no - this isn't different than latest
 process.exitCode = 1
 
-const { execSync } = require("child_process")
+
 const shell = (cmd) => execSync(cmd) + ''
 
-const this_package = require('../../package.json')
+const this_package = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
 const npm_find = shell(`npm s ${this_package.name} --json`)
 
 // package.json and 'npm find..' json dont align/share all property values, but name does.

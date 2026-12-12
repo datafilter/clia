@@ -1,3 +1,5 @@
+import https from 'node:https'
+
 (async () => {
 
     //   curl \
@@ -12,8 +14,6 @@
     // console.log(`env: sha ${process.env.GITHUB_SHA} `)
 
     const [os, node_ver] = process.argv.slice(2);
-
-    const https = require('https')
 
     const https_request = ({ body, ...options }) =>
         new Promise((resolve, reject) => {

@@ -4,8 +4,8 @@
   "description": "Command line arguments parser",
   "main": "index.js",
   "scripts": {
-    "test": "npx t3st",
-    "start": "npx nodemon -x \"npx t3st\"",
+    "test": "node --test",
+    "start": "node --test --watch",
     "lint": "oxlint ."
   },
   "files": [
@@ -29,7 +29,7 @@
   },
   "homepage": "https://github.com/datafilter/clia#readme",
   "devDependencies": {
-    "oxlint": "^1.97.0",
-    "t3st": "^2020.10.14"
-  }
+    "oxlint": "^1.97.0"
+  },
+  "type": "module"
 }

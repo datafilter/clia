@@ -96,7 +96,7 @@ const validate_input = (args, alias) => {
     return { valid_args, valid_alias, errors }
 }
 
-module.exports = (args = [], alias = []) => {
+export default (args = [], alias = []) => {
 
     const { valid_args = [], valid_alias = [], errors = [] } = validate_input(args, alias)
 
