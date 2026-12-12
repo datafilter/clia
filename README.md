@@ -19,18 +19,17 @@ In `your-app.mjs` you get parsed command line arguments as follows:
 ```js
 import parse from 'clia'
 
-const conf = parse(process.argv.slice(2))
+console.log(parse(process.argv.slice(2)))
+```
 
-// conf is {
-  // arguments before any options
-  plain: [ 'hello' ], 
-  // options saved in opt (eg. --a -bd)
-  opt: { a: true, b: true, d: true }, 
-  // arguments after options are tagged with the last option (eg -d world, or --d world)
-  // argument --key=value also saved in args, eg --d=world
-  args: { d: [ 'world' ] }, 
-  // the first value of each args property, so that you can use arg.prop instead of args.prop[0]
-  arg: { d: 'world' }, 
+The parsed result is:
+
+```js
+{
+  plain: ['hello'],
+  opt: { a: true, b: true, d: true },
+  args: { d: ['world'] },
+  arg: { d: 'world' }
 }
 ```
 
@@ -61,6 +60,3 @@ Inline assignments split at the first `=`. For example, `--store=` sets `arg.sto
 ## example
 
 An example of where clia is used to parse command line arguments, with "autocomplete" _(`Cli option not found. Did you mean ___`)_ can be found [here](https://github.com/datafilter/t3st/blob/main/bin/parse.js)
-
-
-
