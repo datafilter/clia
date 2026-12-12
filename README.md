@@ -2,11 +2,6 @@
 
 Command line arguments parser. Similar to [command-line-args](https://www.npmjs.com/package/command-line-args), [getopts](https://www.npmjs.com/package/getopts) and [nopt](https://www.npmjs.com/package/nopt), but quite smaller with less files and jokes.
 
-You can give it a quick test [in your browser on runkit](https://npm.runkit.com/clia) with
-```js
-const conf = clia('hello -a -ab -d world'.split(' '))
-```
-
 Like the other parsers, clia follows the same syntax conventions documented in [design docs](https://github.com/datafilter/clia/blob/main/notes.md) with [lots of tests/examples here](
 https://github.com/datafilter/clia/tree/main/tests). 
 
@@ -26,7 +21,7 @@ import parse from 'clia'
 
 const conf = parse(process.argv.slice(2))
 
-conf === {
+// conf is {
   // arguments before any options
   plain: [ 'hello' ], 
   // options saved in opt (eg. --a -bd)
@@ -41,33 +36,19 @@ conf === {
 
 ## alias
 
-Pass a second argument to clia to specify aliases:
+Pass an array of long names as the second argument. The first character of each name is its short form. For example, put this in `your-app.mjs`:
 
-```javascript
-clia('run -o yaml --d=/usr/bin --fruit=mango'.split(' ')
-                , ['output', 'directory', 'fruit'])
+```js
+import parse from 'clia'
+
+const { arg, args } = parse(process.argv.slice(2), ['output'])
+console.log(arg.output)
+console.log(args.output)
 ```
-yields
-```javascript
-{
-    arg: {
-        o: 'yaml', output: 'yaml',
-        d: '/usr/bin', directory: '/usr/bin',
-        fruit: 'mango'
-    },
-    args: {
-        o: ['yaml'], output: ['yaml'],
-        d: ['/usr/bin'], directory: ['/usr/bin'],
-        // note key-value doesn't set option
-        // even when kv/value matches alias 
-        fruit: ['mango']
-    },
-    // note key-value doesn't set opt
-    // even when kv/value is short option that has an alias
-    opt: { o: true, output: true },
-    plain: ['run']
-}
-```
+
+Running `node your-app.mjs --output json -o yaml` prints `json` and `['json', 'yaml']`. Both names expose the same values in input order. Inline assignments populate `arg` and `args`. Flag occurrences also populate `opt`.
+
+If two distinct names claim the same initial, clia reports an alias error and parses those options independently. Other aliases remain available.
 
 ## edge cases
 

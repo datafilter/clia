@@ -15,13 +15,13 @@ test("alias does not add args or opt if they are not set", () => {
 
 test("alias sets arg and args values", () => {
     equal(cli('-f banana apple --animals dog cat', ['fruit', 'animals']), {
-        arg: { fruit: 'banana', animals: 'dog', f: 'banana' },
+        arg: { fruit: 'banana', animals: 'dog', a: 'dog', f: 'banana' },
         args: {
             f: ['banana', 'apple'],
-            animals: ['dog', 'cat'],
+            animals: ['dog', 'cat'], a: ['dog', 'cat'],
             fruit: ['banana', 'apple']
         },
-        opt: { f: true, animals: true, fruit: true },
+        opt: { f: true, animals: true, a: true, fruit: true },
         plain: []
     })
 })
@@ -35,11 +35,27 @@ test("alias only sets arg for key-values, not opt", () => {
     })
 })
 
-test("options and args are applied to all aliases that start with the same letter", () => {
-    equal(cli('-a b a', ['apple', 'anker']), {
-        arg: { anker: 'b', apple: 'b', a: 'b' },
-        args: { anker: ['b', 'a'], apple: ['b', 'a'], a: ['b', 'a'] },
-        opt: { a: true, anker: true, apple: true },
+test('conflicting initials remain independent alongside valid aliases', () => {
+    equal(cli('-a one --apple two --anker three -b four', ['apple', 'anker', 'banana']), {
+        arg: { a: 'one', apple: 'two', anker: 'three', b: 'four', banana: 'four' },
+        args: { a: ['one'], apple: ['two'], anker: ['three'], b: ['four'], banana: ['four'] },
+        opt: { a: true, apple: true, anker: true, b: true, banana: true },
+        plain: [],
+        errors: ['Conflicting aliases for -a']
+    })
+})
+
+test('merges both spellings and assignment values in input order', () => {
+    equal(clia(['--output', 'json', '-o', 'yaml', '--output=', '--o=toml'], ['o', ' output ', 'output']), {
+        arg: { o: 'json', output: 'json' },
+        args: { o: ['json', 'yaml', '', 'toml'], output: ['json', 'yaml', '', 'toml'] },
+        opt: { o: true, output: true },
+        plain: []
+    })
+    equal(cli('--output= -ab', ['output']), {
+        arg: { o: '', output: '' },
+        args: { o: [''], output: [''] },
+        opt: { a: true, b: true },
         plain: []
     })
 })

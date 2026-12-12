@@ -24,19 +24,13 @@ const parse = (token) => {
     return { arg: token }
 }
 
-const combine_input = (inputs, errors) =>
+const combine_input = (inputs, errors, short_names) =>
     inputs.reduce((acc, next) => {
-
         const { opt, arg, kv, error } = acc.skip ? { arg: next } : parse(next)
 
         if (opt) {
-            const options = opt.map(o => ({ [o]: true })).reduce((acc, next) => ({ ...acc, ...next }), {})
-            return {
-                tag: opt.length === 1 ? opt.at(0) : acc.tag,
-                opt: { ...acc.opt, ...options },
-                args: acc.args,
-                plain: acc.plain
-            }
+            for (const name of opt) acc.opt[short_names.get(name) ?? name] = true
+            if (opt.length === 1) acc.tag = short_names.get(opt[0]) ?? opt[0]
         }
         if (arg !== undefined) {
             if (arg === '--' && !acc.skip) {
@@ -44,35 +38,50 @@ const combine_input = (inputs, errors) =>
                 acc.tag = undefined
             } else if (acc.tag) {
                 (acc.args[acc.tag] ??= []).push(arg)
-            }
-            else acc.plain.push(arg)
+            } else acc.plain.push(arg)
         }
         if (kv) {
-            const { k, v } = kv
-            acc.args[k] ??= []
-            acc.args[k].push(v)
+            const key = short_names.get(kv.k) ?? kv.k
+            acc.args[key] ??= []
+            acc.args[key].push(kv.v)
         }
-
         if (error) errors.push(error)
 
         return acc
     }, {
         tag: undefined,
         skip: false,
-        opt: {},
+        opt: Object.create(null),
         args: Object.create(null),
         plain: []
     })
 
-const collect_alias_values = (parsed, aliases) => aliases
-    .filter((alias) => Object.hasOwn(parsed, alias.at(0)))
-    .reduce((acc, alias) => ({ ...{ [alias]: parsed[alias.at(0)] }, ...acc}), {})
+const resolve_aliases = (aliases, errors) => {
+    const long_names = new Map()
+    const conflicts = new Set()
 
-const first_arg = (args) => Object.keys(args).reduce((acc, key) => {
-    const [val] = args[key]
-    const o = { [key]: val }
-    return { ...o, ...acc }
-}, {})
+    for (const name of aliases) {
+        if (name.length === 1) continue
+        const short = name[0]
+        if (conflicts.has(short)) continue
+        if (long_names.has(short) && long_names.get(short) !== name) {
+            errors.push(`Conflicting aliases for -${short}`)
+            long_names.delete(short)
+            conflicts.add(short)
+        } else long_names.set(short, name)
+    }
+    return long_names
+}
+
+const expand_aliases = (parsed, long_names) => Object.fromEntries(
+    Object.entries(parsed).flatMap(([key, value]) => long_names.has(key)
+        ? [[key, value], [long_names.get(key), value]]
+        : [[key, value]])
+)
+
+const first_arg = (args) => Object.fromEntries(
+    Object.entries(args).map(([key, [value]]) => [key, value])
+)
 
 const validate_input = (args, alias) => {
 
@@ -99,15 +108,15 @@ export default (args = [], alias = []) => {
 
     const { valid_args = [], valid_alias = [], errors = [] } = validate_input(args, alias)
 
-    const parsed = combine_input(valid_args, errors)
-
-    const args_with_alias = {...parsed.args, ...collect_alias_values(parsed.args, valid_alias)}
-    const opt_with_alias = {...parsed.opt, ...collect_alias_values(parsed.opt, valid_alias)}
+    const long_names = resolve_aliases(valid_alias, errors)
+    const short_names = new Map(Array.from(long_names, ([short, long]) => [long, short]))
+    const parsed = combine_input(valid_args, errors, short_names)
+    const args_with_alias = expand_aliases(parsed.args, long_names)
 
     return {
         arg: first_arg(args_with_alias),
         args: args_with_alias,
-        opt: opt_with_alias,
+        opt: expand_aliases(parsed.opt, long_names),
         plain: parsed.plain,
         ...(errors.length ? { errors } : {})
     }

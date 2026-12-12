@@ -19,14 +19,14 @@ test("demo alias", () => {
         arg: {
             o: 'yaml', output: 'yaml',
             d: '/usr/bin', directory: '/usr/bin',
-            fruit: 'mango'
+            f: 'mango', fruit: 'mango'
         },
         args: {
             o: ['yaml'], output: ['yaml'],
             d: ['/usr/bin'], directory: ['/usr/bin'],
             // note key-value doesn't set option
-            // even when kv/value matches alias 
-            fruit: ['mango']
+            // even when kv/value matches alias
+            f: ['mango'], fruit: ['mango']
         },
         // note key-value doesn't set opt
         // even when kv/value is short option that has an alias
