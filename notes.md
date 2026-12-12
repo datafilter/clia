@@ -20,12 +20,13 @@ e+f: key-value
   * starts with single `-`
   * refers to one **or more** options
 
-### **argument**: string of one or more character(s)
+### **argument**: string, including empty strings and whitespace
 
 * **plain**: 
   * argument(s) preceding any options or following the first standalone `--`
 * **tagged**
-  * argument(s) succeeding the last **single** short option or long option
+  * arguments following the last **single** short option or long option, until the first standalone `--`
+  * grouped short options and inline assignments leave the active tag in place
   * The `arg` object returns the first `args` if there are any
 * **key-value**
   * `--key=value` tagged argument that only sets the argument
@@ -46,9 +47,7 @@ Run `npm start` to watch for changes and rerun tests.
 
 ## design
 
-Errors are only thrown in these cases:
-* any argument containts `__proto__`  *to prevent prototype pollution*
-* key-value pair with missing key or value, eg: `--store=` or `--=pet`
+Clia parses the structure of argument strings and preserves their values. A missing inline assignment key, such as `--=pet`, is reported in the optional `errors` array. The token is skipped and parsing continues. An empty value, such as `--store=`, is valid.
 
 However the user can still input things you might not want, for example multiple plain arguments.
 

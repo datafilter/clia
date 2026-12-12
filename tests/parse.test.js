@@ -106,15 +106,14 @@ test("arguments after -- become plain", () => {
     })
 })
 
-// ---------- ---------- ---------- spaced input
-test("spaces are trimmed", () => {
-    const spaced_input = ['--shape  ', '    square', '   triangle   ', 'circle', ' -u ', ' n', ' i']
-    equal(clia(spaced_input), {
-        arg: { shape: 'square', u: 'n' },
-        args: { shape: ['square', 'triangle', 'circle'], u: ['n', 'i'] },
-        opt: { shape: true, u: true },
-        plain: []
+test('preserves empty strings and whitespace in positional and tagged values', () => {
+    equal(clia(['', '   ', ' --help', '-o', '', ' report.txt ', '--', '', '--=value', '--=']), {
+        arg: { o: '' },
+        args: { o: ['', ' report.txt '] },
+        opt: { o: true },
+        plain: ['', '   ', ' --help', '', '--=value', '--=']
     })
+    equal(clia([' -- ', 'value']).plain, [' -- ', 'value'])
 })
 
 test('the delimiter clears tagging and preserves positional order', () => {

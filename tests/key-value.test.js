@@ -46,15 +46,22 @@ test("key-value saves all key values in args", () => {
     })
 })
 
-test("empty key key-value sets =option", () => {
-    equal(cli('--=val'), {
-        arg: {}, args: {}, opt: { '=val': true }, plain: []
+test('missing assignment keys are reported without changing the tag', () => {
+    equal(cli('-a one --=value --= two'), {
+        arg: { a: 'one' },
+        args: { a: ['one', 'two'] },
+        opt: { a: true },
+        plain: [],
+        errors: ['Missing assignment key: --=value', 'Missing assignment key: --=']
     })
 })
 
-test("empty value key-value sets option=", () => {
-    equal(cli('--opt='), {
-        arg: {}, args: {}, opt: { 'opt=': true }, plain: []
+test('inline assignments preserve empty and multiline values', () => {
+    equal(clia(['--opt=', '--opt=  first\nsecond=third ']), {
+        arg: { opt: '' },
+        args: { opt: ['', '  first\nsecond=third '] },
+        opt: {},
+        plain: []
     })
 })
 

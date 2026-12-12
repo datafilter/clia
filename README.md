@@ -16,15 +16,15 @@ https://github.com/datafilter/clia/tree/main/tests).
 Example command line input:
 
 ```bash
-node your-app hello -a -ab -d world
+node your-app.mjs hello -a -ab -d world
 ```
 
-In `your-app` you get parsed command line arguments as follows:
+In `your-app.mjs` you get parsed command line arguments as follows:
 
 ```js
-const clia = require('clia')
+import parse from 'clia'
 
-const conf = clia(process.argv.slice(2))
+const conf = parse(process.argv.slice(2))
 
 conf === {
   // arguments before any options
@@ -71,53 +71,11 @@ yields
 
 ## edge cases
 
-Spaces are trimmed from inputs.
-
-Empty or non-string inputs are ignored. 
-
-Inputs that contain `__proto__` or `prototype` are ignored. *(To prevent prototype pollution.)*
-
-If there are any errors, there will be an `errors` property in the return value
-
-Example *invalid* command line input:
-
-```bash
-node your-app.js valid --ok=yes prototype last-token
-```
-yields
-```javascript
-{
-    errors: [
-        'One or more args were excluded from parsing. Reason: Not a string, string is empty or spaces only, string contains __proto__ or prototype.'
-    ],
-    arg: { ok: 'yes' },
-    args: { ok: ['yes'] },
-    opt: {},
-    plain: ['valid', 'last-token']
-}
-```
-To check for any user input errors:
-
-```javascript
-// in main.js/index.js
-const conf = clia(process.argv.slice(2))
-
-if(conf.errors){
-    // graceful exit
-    console.log('Could not parse command line input, errors:')
-    console.log(conf.errors)
-    require('process').exitCode(1)
-    return
-}
-```
+Argument strings are preserved, including empty strings, whitespace, and newlines. Invalid inputs are reported in the optional `errors` array, and valid arguments are still parsed.
 
 The first standalone `--` ends option parsing and argument tagging. All subsequent arguments go to `plain`, including another `--`.
 
-Key-values with missing key or value are saved as is, eg: 
-
-option `--store=` yields: `{ .. opt: { 'store=': true }`
-
-option `--=pet` yields: `{ .. opt: { '=pet': true }`
+Inline assignments split at the first `=`. For example, `--store=` sets `arg.store` to an empty string. A missing key, as in `--=pet`, reports an error and skips the token.
 
 ## example
 

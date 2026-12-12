@@ -6,12 +6,12 @@ const parse = (token) => {
 
         const option = token.slice(2)
 
-        if (option.includes('=')) {
-            const [key, value] = option.split(/=(.*)/)
-            if (key === '' || value === '')
-                return { opt: [option] }
-            else return { kv: { k: key, v: value } }
-        }
+        const equals = option.indexOf('=')
+
+        if (equals === 0)
+            return { error: `Missing assignment key: ${token}` }
+        if (equals > 0)
+            return { kv: { k: option.slice(0, equals), v: option.slice(equals + 1) } }
 
         return { opt: [option] }
     }
@@ -24,10 +24,10 @@ const parse = (token) => {
     return { arg: token }
 }
 
-const combine_input = (inputs) =>
+const combine_input = (inputs, errors) =>
     inputs.reduce((acc, next) => {
 
-        const { opt, arg, kv } = acc.skip ? { arg: next } : parse(next)
+        const { opt, arg, kv, error } = acc.skip ? { arg: next } : parse(next)
 
         if (opt) {
             const options = opt.map(o => ({ [o]: true })).reduce((acc, next) => ({ ...acc, ...next }), {})
@@ -38,7 +38,7 @@ const combine_input = (inputs) =>
                 plain: acc.plain
             }
         }
-        if (arg) {
+        if (arg !== undefined) {
             if (arg === '--' && !acc.skip) {
                 acc.skip = true
                 acc.tag = undefined
@@ -51,6 +51,8 @@ const combine_input = (inputs) =>
             const { k, v } = kv
             acc.args[k] = [...acc.args[k] ?? [], v]
         }
+
+        if (error) errors.push(error)
 
         return acc
     }, {
@@ -76,18 +78,15 @@ const validate_input = (args, alias) => {
     if (!Array.isArray(args) || !Array.isArray(alias))
         return { errors: [`Expected input to be array(s). Eg clia(process.argv.slice(2),['alias','names'])`] }
 
-    const trim_filter = (input) => input
+    const valid_strings = (input) => input
         .filter(a => typeof a === 'string')
         .filter(s => !s.includes('__proto__'))
         .filter(s => !s.includes('prototype'))
-        .map(s => s.trim())
-        .filter(s => s.length)
 
-    const valid_args = trim_filter(args)
-    const valid_alias = trim_filter(alias)
+    const valid_args = valid_strings(args)
+    const valid_alias = valid_strings(alias).map(s => s.trim()).filter(Boolean)
 
-    const inputs_requirement = `Inputs should be non-empty strings which don't contain __proto__ or prototype.`
-    const error_message = (inputs) => `One or more ${inputs} were excluded from parsing. ${inputs_requirement}`
+    const error_message = (inputs) => `One or more ${inputs} were excluded from parsing. Inputs should be ${inputs === 'aliases' ? 'non-empty ' : ''}strings which don't contain __proto__ or prototype.`
 
     const errors = [
         valid_args.length < args.length ? error_message('args') : '',
@@ -101,7 +100,7 @@ export default (args = [], alias = []) => {
 
     const { valid_args = [], valid_alias = [], errors = [] } = validate_input(args, alias)
 
-    const parsed = combine_input(valid_args)
+    const parsed = combine_input(valid_args, errors)
 
     const args_with_alias = {...parsed.args, ...collect_alias_values(parsed.args, valid_alias)}
     const opt_with_alias = {...parsed.opt, ...collect_alias_values(parsed.opt, valid_alias)}

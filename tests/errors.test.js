@@ -11,7 +11,7 @@ const empty = {
     plain: []
 }
 
-const args_error_message = "One or more args were excluded from parsing. Inputs should be non-empty strings which don't contain __proto__ or prototype."
+const args_error_message = "One or more args were excluded from parsing. Inputs should be strings which don't contain __proto__ or prototype."
 
 const args_error_obj = {
     errors: [args_error_message]
@@ -54,7 +54,7 @@ test("non array input(s) returns errors", () => {
     equal(clia({ a: 'bc' }), input_error_result)
 })
 
-test("empty or non-string inputs are ignored", () => {
+test("non-string inputs are ignored", () => {
     equal(clia([, , , ,]), {
         ...empty,
         ...args_error_obj
@@ -66,8 +66,8 @@ test("empty or non-string inputs are ignored", () => {
     equal(clia([true, '--key=val', 3, , {}, 'a']), clia([, '--key=val', undefined, 'a']))
     const mixed = ['--shape', '   ', , , , 'square', ' ', undefined, '', '', 'triangle', 'circle', '-u', 'n', 'i']
     equal(clia(mixed), {
-        arg: { u: 'n', shape: 'square' },
-        args: { shape: ['square', 'triangle', 'circle'], u: ['n', 'i'] },
+        arg: { u: 'n', shape: '   ' },
+        args: { shape: ['   ', 'square', ' ', '', '', 'triangle', 'circle'], u: ['n', 'i'] },
         opt: { shape: true, u: true },
         plain: [],
         errors: [args_error_message]
