@@ -43,13 +43,14 @@ const combine_input = (inputs, errors) =>
                 acc.skip = true
                 acc.tag = undefined
             } else if (acc.tag) {
-                acc.args[acc.tag] = [...acc.args[acc.tag] ?? [], arg]
+                (acc.args[acc.tag] ??= []).push(arg)
             }
             else acc.plain.push(arg)
         }
         if (kv) {
             const { k, v } = kv
-            acc.args[k] = [...acc.args[k] ?? [], v]
+            acc.args[k] ??= []
+            acc.args[k].push(v)
         }
 
         if (error) errors.push(error)
@@ -59,12 +60,12 @@ const combine_input = (inputs, errors) =>
         tag: undefined,
         skip: false,
         opt: {},
-        args: {},
+        args: Object.create(null),
         plain: []
     })
 
 const collect_alias_values = (parsed, aliases) => aliases
-    .filter((alias) => parsed.hasOwnProperty(alias.at(0)))
+    .filter((alias) => Object.hasOwn(parsed, alias.at(0)))
     .reduce((acc, alias) => ({ ...{ [alias]: parsed[alias.at(0)] }, ...acc}), {})
 
 const first_arg = (args) => Object.keys(args).reduce((acc, key) => {
@@ -80,13 +81,11 @@ const validate_input = (args, alias) => {
 
     const valid_strings = (input) => input
         .filter(a => typeof a === 'string')
-        .filter(s => !s.includes('__proto__'))
-        .filter(s => !s.includes('prototype'))
 
     const valid_args = valid_strings(args)
     const valid_alias = valid_strings(alias).map(s => s.trim()).filter(Boolean)
 
-    const error_message = (inputs) => `One or more ${inputs} were excluded from parsing. Inputs should be ${inputs === 'aliases' ? 'non-empty ' : ''}strings which don't contain __proto__ or prototype.`
+    const error_message = (inputs) => `One or more ${inputs} were excluded from parsing. Inputs should be ${inputs === 'aliases' ? 'non-empty ' : ''}strings.`
 
     const errors = [
         valid_args.length < args.length ? error_message('args') : '',

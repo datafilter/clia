@@ -2,8 +2,6 @@ import { test } from 'node:test'
 import { deepStrictEqual as equal } from 'node:assert/strict'
 import clia from '../index.js'
 
-const cli = (text) => text ? clia(text.split(' ')) : clia(text)
-
 const empty = {
     arg: {},
     args: {},
@@ -11,37 +9,31 @@ const empty = {
     plain: []
 }
 
-const args_error_message = "One or more args were excluded from parsing. Inputs should be strings which don't contain __proto__ or prototype."
+const args_error_message = "One or more args were excluded from parsing. Inputs should be strings."
 
 const args_error_obj = {
     errors: [args_error_message]
 }
 
-test("prototype pollution returns error", () => {
-    equal(cli('__proto__'), {
-        ...empty,
-        ...args_error_obj
+test('preserves ordinary strings containing special property names', () => {
+    equal(clia(['--file', 'prototype.js', '--', '__proto__', 'building a prototype']), {
+        arg: { file: 'prototype.js' },
+        args: { file: ['prototype.js'] },
+        opt: { file: true },
+        plain: ['__proto__', 'building a prototype']
     })
 })
 
-test("valid arguments are still parsed", () => {
-    equal(cli('valid --ok=yes prototype last-token'), {
-        errors: [ args_error_message ],
-        arg: { ok: 'yes' },
-        args: { ok: ['yes'] },
-        opt: {},
-        plain: ['valid', 'last-token']
-    })
-})
-
-test("prevents proto even after -- verbatim operator", () => {
-    equal(cli('some --ok arguments then -- __proto__ potatoprototype last'), {
-        arg: { ok: 'arguments' },
-        args: { ok: ['arguments', 'then'] },
-        opt: { ok: true },
-        plain: ['some', 'last'],
-        errors: [args_error_message]
-    })
+test('special option keys appear as own properties of ordinary objects', () => {
+    for (const key of ['constructor', 'toString', 'hasOwnProperty', '__proto__', 'prototype']) {
+        const parsed = clia([`--${key}`, 'tagged', `--${key}=inline`], ['help'])
+        equal(parsed, {
+            arg: { [key]: 'tagged' },
+            args: { [key]: ['tagged', 'inline'] },
+            opt: { [key]: true },
+            plain: []
+        })
+    }
 })
 
 test("non array input(s) returns errors", () => {
